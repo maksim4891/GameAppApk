@@ -1,0 +1,996 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fragment Ryazan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Source Serif Pro', serif;
+        }
+        
+        body {
+            background: #000000;
+            color: #ff3333;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Улучшенные белые линии на фоне */
+        .background-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .line {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            animation: lineFloat 25s infinite linear;
+        }
+        
+        /* Линия под 45 градусов */
+        .line-1 {
+            top: -100px;
+            left: -200px;
+            width: 400px;
+            height: 3px;
+            transform: rotate(45deg);
+            animation-delay: 0s;
+            animation-duration: 30s;
+        }
+        
+        /* Линия под 90 градусов */
+        .line-2 {
+            top: 20%;
+            right: -300px;
+            width: 500px;
+            height: 2.5px;
+            transform: rotate(90deg);
+            animation-delay: 5s;
+            animation-duration: 25s;
+        }
+        
+        /* Линия под 55 градусов */
+        .line-3 {
+            bottom: 30%;
+            left: -250px;
+            width: 450px;
+            height: 2px;
+            transform: rotate(55deg);
+            animation-delay: 10s;
+            animation-duration: 28s;
+        }
+        
+        /* Дополнительные линии */
+        .line-4 {
+            top: 70%;
+            right: -350px;
+            width: 600px;
+            height: 3px;
+            transform: rotate(135deg);
+            animation-delay: 7s;
+            animation-duration: 32s;
+        }
+        
+        .line-5 {
+            top: 40%;
+            left: -400px;
+            width: 550px;
+            height: 2.5px;
+            transform: rotate(100deg);
+            animation-delay: 15s;
+            animation-duration: 26s;
+        }
+        
+        .line-6 {
+            bottom: 10%;
+            right: -200px;
+            width: 480px;
+            height: 3px;
+            transform: rotate(75deg);
+            animation-delay: 12s;
+            animation-duration: 29s;
+        }
+        
+        @keyframes lineFloat {
+            0% {
+                transform: translateX(0) rotate(var(--rotation, 0deg));
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(calc(100vw + 600px)) rotate(var(--rotation, 0deg));
+                opacity: 0;
+            }
+        }
+        
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Эффект снежинок */
+        .snowflakes {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            width: 100%;
+            height: calc(100% + 50px);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: #ffffff;
+            font-size: 16px;
+            opacity: 0;
+            top: -20px;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Аватарка с ТЕМНО-КРАСНОЙ обводкой */
+        .avatar {
+            position: relative;
+            width: 320px;
+            height: 360px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 0 2px rgba(180, 0, 0, 0.9),
+                        0 0 20px rgba(180, 0, 0, 0.5),
+                        0 0 40px rgba(180, 0, 0, 0.3);
+            background: rgba(10, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transform: translateY(-100px);
+            animation: avatarEntrance 1.5s ease-out forwards;
+            z-index: 2;
+        }
+        
+        @keyframes avatarEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+            60% {
+                opacity: 0.9;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .avatar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(180, 0, 0, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(180, 0, 0, 0.15) 0%, transparent 40%);
+            z-index: 1;
+        }
+
+        /* Добавляем геометрический паттерн */
+        .geometric-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.1;
+            background: 
+                linear-gradient(45deg, transparent 40%, rgba(180, 0, 0, 0.1) 50%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, rgba(180, 0, 0, 0.1) 50%, transparent 60%);
+            background-size: 25px 25px;
+        }
+
+        /* Добавляем сетку */
+        .grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: 
+                linear-gradient(to right, rgba(180, 0, 0, 0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(180, 0, 0, 0.3) 1px, transparent 1px);
+            background-size: 15px 15px;
+        }
+        
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 
+                0 0 10px rgba(180, 0, 0, 0.7),
+                0 0 20px rgba(180, 0, 0, 0.5),
+                0 0 40px rgba(180, 0, 0, 0.3);
+            margin-bottom: 30px;
+            z-index: 3;
+            opacity: 0;
+            animation: fadeIn 1.2s ease-out 0.5s forwards;
+            position: relative;
+            padding: 8px 16px;
+        }
+        
+        .name::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 15%;
+            width: 70%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #b40000, transparent);
+            transform: scaleX(0);
+            animation: lineExpand 1s ease-out 1.2s forwards;
+        }
+        
+        .symbol {
+            width: 100px;
+            height: 100px;
+            border: 1px solid rgba(180, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            animation: symbolAppear 1s ease-out 0.8s forwards;
+        }
+
+        /* Добавляем вращающееся кольцо */
+        .symbol::before {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border: 1px solid rgba(180, 0, 0, 0.3);
+            border-radius: 50%;
+            animation: rotate 15s linear infinite;
+        }
+        
+        /* Добавляем пульсирующие круги */
+        .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0;
+        }
+        
+        .pulse-1 {
+            border: 1px solid rgba(180, 0, 0, 0.4);
+            animation: pulse 3s infinite;
+            animation-delay: 0.5s;
+        }
+        
+        .pulse-2 {
+            border: 1px solid rgba(180, 0, 0, 0.2);
+            animation: pulse 3s infinite;
+            animation-delay: 1s;
+        }
+        
+        .symbol-inner {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #b40000 0%, #600000 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 15px rgba(180, 0, 0, 0.6),
+                inset 0 0 10px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        
+        .symbol-inner::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(180, 0, 0, 0.7);
+        }
+        
+        .decoration {
+            position: absolute;
+            z-index: 2;
+            border: 1px solid rgba(180, 0, 0, 0.5);
+        }
+        
+        .decoration-1 {
+            top: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            border-top: 1px solid rgba(180, 0, 0, 0.5);
+            border-right: 1px solid rgba(180, 0, 0, 0.5);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+        }
+        
+        .decoration-2 {
+            bottom: 30px;
+            left: 30px;
+            width: 45px;
+            height: 45px;
+            border-bottom: 1px solid rgba(180, 0, 0, 0.5);
+            border-left: 1px solid rgba(180, 0, 0, 0.5);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.7s forwards;
+        }
+        
+        .decoration-3 {
+            top: 40px;
+            left: 40px;
+            width: 25px;
+            height: 25px;
+            border-top: 1px solid rgba(180, 0, 0, 0.4);
+            border-left: 1px solid rgba(180, 0, 0, 0.4);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.9s forwards;
+        }
+        
+        .decoration-4 {
+            bottom: 40px;
+            right: 40px;
+            width: 25px;
+            height: 25px;
+            border-bottom: 1px solid rgba(180, 0, 0, 0.4);
+            border-right: 1px solid rgba(180, 0, 0, 0.4);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.1s forwards;
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(180, 0, 0, 0.8);
+            border-radius: 50%;
+            /* Добавляем анимацию для частиц */
+            animation: particleFloat 8s infinite ease-in-out;
+        }
+        
+        .shine {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, rgba(255,255,255,0) 0%, rgba(180, 0, 0, 0.15) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg);
+            z-index: 2;
+            /* Изменяем анимацию для одноразового проигрывания */
+            animation: shine 3s ease-out forwards;
+        }
+        
+        .hexagon {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(45deg, #a84242 0%, #8b0000 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            opacity: 0.6;
+            z-index: 2;
+        }
+        
+        .hexagon-1 {
+            bottom: 40px;
+            right: 40px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.3s forwards;
+        }
+        
+        .hexagon-2 {
+            top: 40px;
+            left: 40px;
+            width: 14px;
+            height: 14px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.5s forwards;
+        }
+        
+        .signature {
+            position: absolute;
+            bottom: 25px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(180, 0, 0, 0.6);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.8s forwards;
+        }
+        
+        /* Голубая неоновая надпись под квадратом */
+        .scroll-down {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: 400;
+            color: #00ffff;
+            text-shadow: 
+                0 0 5px #00ffff,
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 40px #00b3b3;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease-out 2.5s forwards;
+            letter-spacing: 2px;
+            z-index: 10;
+            text-align: center;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Новый блок с игрой */
+        .game-section {
+            padding: 40px 20px 60px 20px;
+            background: #000000;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-content {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .game-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #00ffff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #0088cc;
+            opacity: 0;
+            transition: opacity 0.8s ease-out;
+        }
+        
+        .game-instruction {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 30px;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            opacity: 0;
+            transition: opacity 0.8s ease-out 0.2s;
+        }
+        
+        .key-input-panel {
+            background: rgba(10, 10, 20, 0.8);
+            backdrop-filter: blur(5px);
+            border: 2px solid #00ffff;
+            border-radius: 12px;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.8s ease-out 0.4s;
+            position: relative;
+        }
+        
+        .key-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            color: #00ffff;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+        
+        .key-input:focus {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            border-color: #ffffff;
+        }
+        
+        .key-input::placeholder {
+            color: rgba(0, 255, 255, 0.3);
+            letter-spacing: normal;
+        }
+        
+        .submit-btn {
+            background: transparent;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+        
+        .submit-btn:hover {
+            background: #00ffff;
+            color: #000000;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+        
+        /* Зеленая надпись Успешно */
+        .success-message {
+            color: #00ff00;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00cc00;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            display: none;
+        }
+        
+        .success-message.show {
+            opacity: 1;
+            transform: scale(1);
+            display: block;
+        }
+        
+        /* Зеленая кнопка скачивания - обновленный стиль */
+        .download-btn {
+            display: inline-block;
+            margin: 20px auto 0;
+            color: #00ff00;
+            font-size: 16px;
+            text-decoration: none;
+            padding: 10px 25px;
+            background: transparent;
+            border: 2px solid #00ff00;
+            border-radius: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            opacity: 0;
+            transform: scale(0.8);
+            display: none;
+            cursor: pointer;
+            width: auto;
+            min-width: 180px;
+            text-align: center;
+        }
+        
+        .download-btn.show {
+            opacity: 1;
+            transform: scale(1);
+            display: inline-block;
+            animation: greenPulse 2s infinite;
+        }
+        
+        .download-btn:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+        
+        @keyframes greenPulse {
+            0% {
+                box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(0, 255, 0, 0.7);
+            }
+            100% {
+                box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+            }
+        }
+        
+        .bot-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #ffffff;
+            font-size: 18px;
+            text-decoration: none;
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #0088cc, #00aaff);
+            border-radius: 50px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 170, 255, 0.5);
+            opacity: 0;
+            transition: opacity 0.8s ease-out 0.6s, transform 0.3s;
+        }
+        
+        .bot-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 170, 255, 0.8);
+        }
+        
+        /* Обновленные анимации для появления */
+        .game-section .game-title,
+        .game-section .game-instruction,
+        .game-section .key-input-panel,
+        .game-section .bot-link {
+            opacity: 0;
+        }
+        
+        .game-section.visible .game-title,
+        .game-section.visible .game-instruction,
+        .game-section.visible .key-input-panel,
+        .game-section.visible .bot-link {
+            opacity: 1;
+        }
+
+        /* Новые keyframes для анимаций */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes symbolAppear {
+            to { opacity: 1; }
+        }
+        
+        @keyframes lineExpand {
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes shine {
+            0% {
+                left: -50%;
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.5;
+            }
+            80% {
+                opacity: 0.3;
+            }
+            100% {
+                left: 150%;
+                opacity: 0;
+            }
+        }
+        
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            25% {
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-15px) translateX(8px);
+                opacity: 0;
+            }
+            75% {
+                opacity: 0.4;
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(180, 0, 0, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(180, 0, 0, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(180, 0, 0, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Улучшенные белые линии на фоне -->
+    <div class="background-lines">
+        <div class="line line-1" style="--rotation: 45deg"></div>
+        <div class="line line-2" style="--rotation: 90deg"></div>
+        <div class="line line-3" style="--rotation: 55deg"></div>
+        <div class="line line-4" style="--rotation: 135deg"></div>
+        <div class="line line-5" style="--rotation: 100deg"></div>
+        <div class="line line-6" style="--rotation: 75deg"></div>
+    </div>
+
+    <section class="avatar-section">
+        <div class="snowflakes" id="snowflakes"></div>
+        <div class="avatar">
+            <!-- Добавляем новые элементы -->
+            <div class="grid-lines"></div>
+            <div class="geometric-pattern"></div>
+            
+            <div class="shine"></div>
+            
+            <div class="particles" id="particles-container">
+                <!-- Частицы будут добавлены через JavaScript -->
+            </div>
+            
+            <div class="symbol">
+                <!-- Добавляем пульсирующие круги -->
+                <div class="pulse pulse-1"></div>
+                <div class="pulse pulse-2"></div>
+                <div class="symbol-inner"></div>
+            </div>
+            
+            <div class="name">Fragment</div>
+            
+            <div class="decoration decoration-1"></div>
+            <div class="decoration decoration-2"></div>
+            <div class="decoration decoration-3"></div>
+            <div class="decoration decoration-4"></div>
+            
+            <div class="hexagon hexagon-1"></div>
+            <div class="hexagon hexagon-2"></div>
+            
+            <div class="signature">PREMIUM EDITION</div>
+        </div>
+        
+        <!-- Голубая неоновая надпись под квадратом -->
+        <div class="scroll-down">⬇ ЛИСТАЙТЕ ВНИЗ ⬇</div>
+    </section>
+
+    <!-- Новый блок с игрой вместо биографии -->
+    <section class="game-section" id="gameSection">
+        <div class="snowflakes" id="snowflakes2"></div>
+        <div class="game-content">
+            <h2 class="game-title">Доступ к игре</h2>
+            
+            <div class="game-instruction">
+                Чтобы играть, нужно получить ключ в боте
+            </div>
+            
+            <div class="key-input-panel" id="keyPanel">
+                <input type="text" class="key-input" placeholder="ВВЕДИТЕ КЛЮЧ" id="keyInput" value="">
+                <button class="submit-btn" id="submitKey">Активировать</button>
+                
+                <!-- Зеленая надпись Успешно -->
+                <div class="success-message" id="successMessage">✓ Успешно</div>
+                
+                <!-- Зеленая кнопка скачивания (исправлена) -->
+                <a href="https://t.me/+p9xrpWkn7_wwOGYy" class="download-btn" id="downloadBtn" target="_blank">Начать скачивать</a>
+            </div>
+            
+            <a href="http://t.me/GameAppApkX_bot" class="bot-link" id="botLink" target="_blank">📱 Получить ключ в боте</a>
+        </div>
+    </section>
+
+    <script>
+        // Создаем снежинки
+        function createSnowflakes(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const symbols = ['❄', '✢', '✣', '✤', '✦'];
+            
+            for (let i = 0; i < count; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const left = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const duration = 5 + Math.random() * 10;
+                
+                snowflake.style.left = `${left}%`;
+                snowflake.style.animationDelay = `${delay}s`;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Добавляем дополнительные частицы динамически
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles-container');
+            if (!particlesContainer) return;
+            
+            // Увеличиваем количество частиц с 12 до 30
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Случайное позиционирование
+                const top = Math.random() * 100;
+                const left = Math.random() * 100;
+                const size = Math.random() * 3 + 1; // Увеличиваем размер частиц
+                const delay = Math.random() * 6;
+                const duration = Math.random() * 4 + 4;
+                
+                particle.style.top = `${top}%`;
+                particle.style.left = `${left}%`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                // Добавляем случайную прозрачность для разнообразия
+                particle.style.opacity = Math.random() * 0.6 + 0.2;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Анимация появления элементов при скролле
+        function checkScroll() {
+            const windowHeight = window.innerHeight;
+            const gameSection = document.getElementById('gameSection');
+            
+            if (gameSection) {
+                const rect = gameSection.getBoundingClientRect();
+                const isVisible = (rect.top <= windowHeight * 0.8) && (rect.bottom >= 0);
+                
+                if (isVisible && !gameSection.classList.contains('visible')) {
+                    gameSection.classList.add('visible');
+                }
+            }
+        }
+
+        // Обработка ввода ключа
+        function handleKeySubmit() {
+            const keyInput = document.getElementById('keyInput');
+            const submitBtn = document.getElementById('submitKey');
+            const successMessage = document.getElementById('successMessage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const botLink = document.getElementById('botLink');
+            const keyPanel = document.getElementById('keyPanel');
+            
+            // Правильный ключ
+            const validKey = 'GameAppApkKey-27DFH1';
+            
+            if (!submitBtn) return;
+            
+            submitBtn.addEventListener('click', function() {
+                const key = keyInput ? keyInput.value.trim() : '';
+                
+                if (key === '') {
+                    alert('Пожалуйста, введите ключ');
+                } else if (key === validKey) {
+                    // Скрываем поле ввода и кнопку активации
+                    if (keyInput) keyInput.style.display = 'none';
+                    if (submitBtn) submitBtn.style.display = 'none';
+                    if (botLink) botLink.style.display = 'none';
+                    
+                    // Показываем зеленую надпись и кнопку скачивания
+                    if (successMessage) successMessage.classList.add('show');
+                    if (downloadBtn) downloadBtn.classList.add('show');
+                } else {
+                    alert('Неверный ключ. Попробуйте снова или получите ключ в боте.');
+                }
+            });
+            
+            if (keyInput) {
+                keyInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && submitBtn) {
+                        submitBtn.click();
+                    }
+                });
+            }
+            
+            // Дополнительная проверка для кнопки скачивания
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', function(e) {
+                    // Ссылка должна работать нормально, но на всякий случай проверим
+                    console.log('Download button clicked, href = ' + this.href);
+                });
+            }
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Снежинки
+            createSnowflakes('snowflakes', 25);
+            createSnowflakes('snowflakes2', 20);
+            
+            // Частицы - увеличиваем количество
+            createParticles();
+            
+            // Скролл анимации
+            window.addEventListener('scroll', checkScroll);
+            window.addEventListener('resize', checkScroll);
+            checkScroll();
+            
+            // Обработка ввода ключа
+            handleKeySubmit();
+        });
+    </script>
+</body>
+</html>
